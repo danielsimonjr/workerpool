@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: Bun support shipped: 0ce0782, 92ebc60; Bun runs in CI (f4fb28c)).
+
 # Bun Integration Plan for Workerpool
 
 This document outlines the technical details and proposed solutions for achieving full Bun compatibility.

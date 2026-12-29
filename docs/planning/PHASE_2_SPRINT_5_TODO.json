@@ -4,7 +4,7 @@
   "title": "Dynamic Scaling",
   "week": "Week 9-10",
   "effort": "30-35 hours",
-  "status": "pending",
+  "status": "in-progress",
   "prerequisite": "Phase 2 Sprints 1-2 complete",
   "tasks": [
     {
@@ -14,8 +14,14 @@
       "status": "pending",
       "estimatedHours": 4,
       "complexity": "High",
-      "dependencies": ["Sprint 1", "Sprint 2"],
-      "files": ["src/pool/DynamicPool.ts", "src/pool/types.ts"]
+      "dependencies": [
+        "Sprint 1",
+        "Sprint 2"
+      ],
+      "files": [
+        "src/ts/workers/DynamicPool.ts",
+        "src/ts/workers/types.ts"
+      ]
     },
     {
       "id": 34,
@@ -24,8 +30,12 @@
       "status": "pending",
       "estimatedHours": 4,
       "complexity": "High",
-      "dependencies": [33],
-      "files": ["src/pool/LoadCalculator.ts"]
+      "dependencies": [
+        33
+      ],
+      "files": [
+        "src/ts/workers/LoadCalculator.ts"
+      ]
     },
     {
       "id": 35,
@@ -34,8 +44,13 @@
       "status": "pending",
       "estimatedHours": 5,
       "complexity": "High",
-      "dependencies": [33, 34],
-      "files": ["src/pool/DynamicPool.ts"]
+      "dependencies": [
+        33,
+        34
+      ],
+      "files": [
+        "src/ts/workers/DynamicPool.ts"
+      ]
     },
     {
       "id": 36,
@@ -44,8 +59,14 @@
       "status": "pending",
       "estimatedHours": 5,
       "complexity": "High",
-      "dependencies": [33, 34],
-      "files": ["src/pool/DynamicPool.ts", "src/core/WorkerHandler.ts"]
+      "dependencies": [
+        33,
+        34
+      ],
+      "files": [
+        "src/ts/workers/DynamicPool.ts",
+        "src/ts/core/WorkerHandler.ts"
+      ]
     },
     {
       "id": 37,
@@ -54,8 +75,14 @@
       "status": "pending",
       "estimatedHours": 3,
       "complexity": "Medium",
-      "dependencies": [35, 36],
-      "files": ["src/pool/DynamicPool.ts", "src/pool/ScalingState.ts"]
+      "dependencies": [
+        35,
+        36
+      ],
+      "files": [
+        "src/ts/workers/DynamicPool.ts",
+        "src/ts/workers/ScalingState.ts"
+      ]
     },
     {
       "id": 38,
@@ -64,8 +91,12 @@
       "status": "pending",
       "estimatedHours": 5,
       "complexity": "Very High",
-      "dependencies": [34],
-      "files": ["src/pool/PredictiveScaler.ts"]
+      "dependencies": [
+        34
+      ],
+      "files": [
+        "src/ts/workers/PredictiveScaler.ts"
+      ]
     },
     {
       "id": 39,
@@ -74,8 +105,14 @@
       "status": "pending",
       "estimatedHours": 3,
       "complexity": "Medium",
-      "dependencies": [35, 36],
-      "files": ["src/pool/DynamicPool.ts", "src/pool/types.ts"]
+      "dependencies": [
+        35,
+        36
+      ],
+      "files": [
+        "src/ts/workers/DynamicPool.ts",
+        "src/ts/workers/types.ts"
+      ]
     },
     {
       "id": 40,
@@ -84,8 +121,21 @@
       "status": "pending",
       "estimatedHours": 6,
       "complexity": "High",
-      "dependencies": [33, 34, 35, 36, 37, 38, 39],
-      "files": ["test/scaling/DynamicPool.test.ts", "test/scaling/LoadCalculator.test.ts", "test/scaling/PredictiveScaler.test.ts", "benchmark/scaling.bench.ts"]
+      "dependencies": [
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "files": [
+        "test/ts/scaling/DynamicPool.test.ts",
+        "test/ts/scaling/LoadCalculator.test.ts",
+        "test/ts/scaling/PredictiveScaler.test.ts",
+        "benchmark/scaling.bench.ts"
+      ]
     }
   ],
   "successCriteria": [
@@ -115,5 +165,6 @@
     "src/index.ts"
   ],
   "totalEstimatedHours": 35,
-  "notes": "Dynamic scaling is essential for production workloads with variable traffic. The default pool remains static for simplicity. DynamicPool should be opt-in for users who need auto-scaling. Predictive scaling is advanced and marked optional."
+  "notes": "Dynamic scaling is essential for production workloads with variable traffic. The default pool remains static for simplicity. DynamicPool should be opt-in for users who need auto-scaling. Predictive scaling is advanced and marked optional.",
+  "note": "Status verified 2026-12-28: AdaptiveScaler (src/ts/workers/adaptive-scaler.ts, 8264c38) provides thresholds, cooldown, idle scale-down and hysteresis, exported from workerpool/full. Still open: Pool integration (DynamicPool/_evaluateScaling), LoadCalculator, predictive scaling, typed scale events, integration tests."
 }

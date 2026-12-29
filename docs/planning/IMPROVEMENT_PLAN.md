@@ -4,7 +4,16 @@
 **Version:** 1.0.0
 **Author:** Architecture Team
 **Target:** workerpool v12.0.0
-**Prerequisites:** Completion of PHASE_1_REFACTORING_PLAN (TypeScript migration)
+**Prerequisites:** ~~Completion of PHASE_1_REFACTORING_PLAN~~ (done: Phase 1 sprints 1-8 shipped; plan at `docs/archive/PHASE_1_REFACTORING_PLAN.md`)
+
+> **Status 2026-12-28:** Sprint 1 shipped (`src/ts/core/worker-choice-strategies.ts`, 01ec86a).
+> Sprint 2 partly shipped (weighted + interleaved strategies). Sprint 3 (WASM MPMC queue) is open.
+> Sprint 4 partly shipped (`src/ts/core/work-stealing.ts`, 01ec86a: TypeScript scheduler, no WASM deque
+> or one/half/all steal sizes). Sprint 5 partly shipped (`src/ts/workers/adaptive-scaler.ts`, 8264c38;
+> Pool wiring open). Sprint 6 (back-pressure policies) is open. Sprint 7 partly shipped
+> (`src/ts/core/task-affinity.ts`, 01ec86a: TTL sessions and remap events open). Sprint 8 partly
+> shipped (`src/ts/core/metrics.ts`, 8264c38: Prometheus/OpenTelemetry/dashboard open).
+> Planned paths below use the old layout; the current tree lives under `src/ts/`.
 
 ---
 
@@ -44,6 +53,10 @@ This improvement plan adds enterprise-grade high-throughput capabilities and adv
 ## Current Limitations
 
 ### Worker Selection (Pool._getWorker)
+
+> Resolved: pluggable strategies in `src/ts/core/worker-choice-strategies.ts` (01ec86a), used by
+> `AdvancedPool`. The legacy `src/js/Pool.js` scan below still applies to the legacy JS build.
+
 ```typescript
 // Current: O(n) linear scan for first available worker
 Pool.prototype._getWorker = function() {
@@ -62,6 +75,11 @@ Pool.prototype._getWorker = function() {
 - No affinity for related tasks
 
 ### Task Queue (src/queues.js)
+
+> Partly resolved: the TypeScript build uses `src/ts/core/TaskQueue.ts` with O(1) circular buffers
+> (79e49f7, 7cb8d0a), and cross-worker stealing exists in TypeScript (`src/ts/core/work-stealing.ts`,
+> 01ec86a). Back-pressure is still open (Sprint 6).
+
 ```typescript
 // Current: Array.shift() is O(n)
 FIFOQueue.prototype.pop = function() {
@@ -76,6 +94,10 @@ FIFOQueue.prototype.pop = function() {
 - No back-pressure mechanism
 
 ### Worker Scaling
+
+> Partly resolved: `src/ts/workers/adaptive-scaler.ts` (8264c38) adds load thresholds, cooldown,
+> idle scale-down and hysteresis, but it is not yet wired into `Pool`.
+
 ```typescript
 // Current: Static min/max bounds
 this.minWorkers = options.minWorkers;
@@ -92,6 +114,10 @@ this.maxWorkers = options.maxWorkers;
 ## Target Capabilities
 
 ### 1. Worker Choice Strategies
+
+> Done (01ec86a): `src/ts/core/worker-choice-strategies.ts` implements round-robin, least-used,
+> least-busy, fair-share, weighted-round-robin and interleaved-weighted-round-robin. `least-elu`
+> is not implemented.
 
 ```typescript
 type WorkerChoiceStrategy =
@@ -111,6 +137,9 @@ interface WorkerChoiceStrategyFn {
 
 ### 2. Dynamic Scaling
 
+> Partly done (8264c38): `src/ts/workers/adaptive-scaler.ts` provides thresholds, cooldown, idle
+> scale-down and hysteresis. Pool integration (`DynamicPool`, periodic evaluation) is open.
+
 ```typescript
 interface DynamicScalingOptions {
   enabled: boolean;
@@ -124,6 +153,9 @@ interface DynamicScalingOptions {
 
 ### 3. Task Stealing
 
+> Partly done (01ec86a): `src/ts/core/work-stealing.ts` ships a TypeScript scheduler with victim
+> policies and stats. The WASM/SAB deque and one/half/all steal sizes are open.
+
 ```typescript
 interface TaskStealingOptions {
   enabled: boolean;
@@ -134,6 +166,9 @@ interface TaskStealingOptions {
 ```
 
 ### 4. Memory Layout (WASM)
+
+> Open (Sprint 3). Planned home: `src/ts/assembly/mpmc/`. The existing WASM queue
+> (`src/ts/wasm/WasmTaskQueue.ts`, 01075a9) does not implement this MPMC layout.
 
 ```
 SharedArrayBuffer Layout:
@@ -172,30 +207,32 @@ SharedArrayBuffer Layout:
 
 ### SPRINT 1: Worker Choice Strategies Foundation (Tasks 1-8)
 **Goal:** Implement core worker selection strategies with TypeScript
+**Status:** shipped — all tasks done (01ec86a, tests in `test/ts/worker-choice-strategies.vitest.ts`)
 
 | # | Task | Complexity | Dependencies |
 |---|------|------------|--------------|
-| 1 | Design WorkerChoiceStrategy interface | Medium | None |
-| 2 | Implement WorkerInfo metrics collection | High | 1 |
-| 3 | Implement Round Robin strategy | Low | 1, 2 |
-| 4 | Implement Least Used strategy | Medium | 1, 2 |
-| 5 | Implement Least Busy strategy | Medium | 1, 2 |
-| 6 | Implement Fair Share strategy | High | 1, 2 |
-| 7 | Create strategy factory and registration | Medium | 3-6 |
-| 8 | Sprint 1 integration tests | High | 1-7 |
+| 1 | ~~Design WorkerChoiceStrategy interface~~ (done, 01ec86a) | Medium | None |
+| 2 | ~~Implement WorkerInfo metrics collection~~ (done, 01ec86a) | High | 1 |
+| 3 | ~~Implement Round Robin strategy~~ (done, 01ec86a) | Low | 1, 2 |
+| 4 | ~~Implement Least Used strategy~~ (done, 01ec86a) | Medium | 1, 2 |
+| 5 | ~~Implement Least Busy strategy~~ (done, 01ec86a) | Medium | 1, 2 |
+| 6 | ~~Implement Fair Share strategy~~ (done, 01ec86a) | High | 1, 2 |
+| 7 | ~~Create strategy factory and registration~~ (done: `WorkerChoiceStrategyManager`, 01ec86a) | Medium | 3-6 |
+| 8 | ~~Sprint 1 integration tests~~ (done, 01ec86a) | High | 1-7 |
 
 ---
 
 ### SPRINT 2: Advanced Strategies & Weights (Tasks 9-16)
 **Goal:** Implement weighted and ELU-based strategies
+**Status:** in progress — tasks 12-13 done (01ec86a); tasks 9-11, 14-16 open (no ELU monitoring, no `WeightCalculator`, no custom registration API, no strategy-change events)
 
 | # | Task | Complexity | Dependencies |
 |---|------|------------|--------------|
 | 9 | Implement Event Loop Utilization monitoring | High | Sprint 1 |
 | 10 | Implement Least ELU strategy | High | 9 |
 | 11 | Design weight calculation system | Medium | Sprint 1 |
-| 12 | Implement Weighted Round Robin strategy | High | 11 |
-| 13 | Implement Interleaved Weighted Round Robin | High | 11, 12 |
+| 12 | ~~Implement Weighted Round Robin strategy~~ (done, 01ec86a) | High | 11 |
+| 13 | ~~Implement Interleaved Weighted Round Robin~~ (done, 01ec86a) | High | 11, 12 |
 | 14 | Create custom strategy registration API | Medium | 7 |
 | 15 | Add strategy hot-swap support | Medium | 7, 14 |
 | 16 | Sprint 2 integration tests | High | 9-15 |
@@ -204,6 +241,7 @@ SharedArrayBuffer Layout:
 
 ### SPRINT 3: WASM MPMC Queue (Tasks 17-24)
 **Goal:** Implement lock-free multi-producer/multi-consumer queue in AssemblyScript
+**Status:** open — not implemented. Planned paths: `src/ts/assembly/mpmc/`, `src/ts/wasm/MPMCQueueBridge.ts`. Foundation: `src/ts/wasm/WasmTaskQueue.ts` (01075a9).
 
 | # | Task | Complexity | Dependencies |
 |---|------|------------|--------------|
@@ -220,22 +258,24 @@ SharedArrayBuffer Layout:
 
 ### SPRINT 4: Task Stealing (Tasks 25-32)
 **Goal:** Implement work-stealing for idle workers
+**Status:** in progress — tasks 27, 29, 32 done (`src/ts/core/work-stealing.ts`, 01ec86a; tests in `test/ts/work-stealing.vitest.ts`, benchmarks in `benchmark/work-stealing-quick.js`); tasks 25-26, 28, 30-31 open (no WASM/SAB deque, no one/half/all steal sizes, no throttling, no `TaskStealingOptions`)
 
 | # | Task | Complexity | Dependencies |
 |---|------|------------|--------------|
 | 25 | Design per-worker local queue structure | High | Sprint 3 |
 | 26 | Implement local queue in WASM | High | 25 |
-| 27 | Design stealing protocol (victim selection) | High | 25, 26 |
+| 27 | ~~Design stealing protocol (victim selection)~~ (done, 01ec86a) | High | 25, 26 |
 | 28 | Implement steal operation (half-steal) | Very High | 26, 27 |
-| 29 | Add stealing metrics and statistics | Medium | 28 |
+| 29 | ~~Add stealing metrics and statistics~~ (done: `WorkStealingStats`, 01ec86a) | Medium | 28 |
 | 30 | Implement steal throttling and fairness | High | 28 |
 | 31 | Add stealing configuration options | Medium | 28 |
-| 32 | Sprint 4 integration tests + benchmarks | High | 25-31 |
+| 32 | ~~Sprint 4 integration tests + benchmarks~~ (done, 01ec86a) | High | 25-31 |
 
 ---
 
 ### SPRINT 5: Dynamic Scaling (Tasks 33-40)
 **Goal:** Auto-scale worker pool based on load
+**Status:** in progress — `src/ts/workers/adaptive-scaler.ts` (8264c38) covers scale-up/scale-down decisions, cooldown and idle timeout as a standalone scaler exported from `workerpool/full`. Open: `DynamicPool`/`_evaluateScaling` Pool wiring, `LoadCalculator`, predictive scaling, typed scale events, integration tests.
 
 | # | Task | Complexity | Dependencies |
 |---|------|------------|--------------|
@@ -252,6 +292,7 @@ SharedArrayBuffer Layout:
 
 ### SPRINT 6: Back-Pressure Management (Tasks 41-48)
 **Goal:** Prevent queue overflow with configurable policies
+**Status:** open — policy classes not implemented (planned home: `src/ts/backpressure/`). Partial primitives exist: `BACKPRESSURE_EXCEEDED` error code, `result-stream` high-water mark, `maxQueueSize`/`maxQueueMemory` (reject-on-full only).
 
 | # | Task | Complexity | Dependencies |
 |---|------|------------|--------------|
@@ -268,27 +309,29 @@ SharedArrayBuffer Layout:
 
 ### SPRINT 7: Worker Affinity & Routing (Tasks 49-55)
 **Goal:** Route related tasks to same workers for cache efficiency
+**Status:** in progress — tasks 49-51, 53, 55 done (`src/ts/core/task-affinity.ts` + `session-manager.ts`, 01ec86a; tests in `test/ts/task-affinity.vitest.ts` and `session-manager.vitest.ts`); tasks 52 and 54 open (no sticky-session TTL cache, no `getWorkerPreferenceList` API, no `affinity-remapped` event)
 
 | # | Task | Complexity | Dependencies |
 |---|------|------------|--------------|
-| 49 | Design affinity key hashing system | High | Sprint 1 |
-| 50 | Implement consistent hashing for worker selection | High | 49 |
-| 51 | Add affinity option to exec/execBatch | Medium | 49, 50 |
+| 49 | ~~Design affinity key hashing system~~ (done, 01ec86a) | High | Sprint 1 |
+| 50 | ~~Implement consistent hashing for worker selection~~ (done, 01ec86a) | High | 49 |
+| 51 | ~~Add affinity option to exec/execBatch~~ (done: `affinityKey`, 01ec86a) | Medium | 49, 50 |
 | 52 | Implement sticky sessions with TTL | High | 50 |
-| 53 | Add affinity metrics (cache hit rate) | Medium | 51, 52 |
+| 53 | ~~Add affinity metrics (cache hit rate)~~ (done: `AffinityRouterStats.affinityHitRate`, 01ec86a) | Medium | 51, 52 |
 | 54 | Handle worker failure with affinity rebalancing | High | 50, 52 |
-| 55 | Sprint 7 integration tests | High | 49-54 |
+| 55 | ~~Sprint 7 integration tests~~ (done, 01ec86a) | High | 49-54 |
 
 ---
 
 ### SPRINT 8: Enhanced Metrics & Observability (Tasks 56-62)
 **Goal:** Production-ready metrics and monitoring
+**Status:** in progress — tasks 56 and 58 done (`src/ts/core/metrics.ts` + `src/ts/assembly/histogram.ts`, 8264c38; 36 tests in `test/ts/metrics.vitest.ts`; stealing/affinity/scaling stats live in their own stats objects, not in `PoolMetrics`); tasks 57, 59-62 open (no `eluPercent` field, no Prometheus exporter, no OpenTelemetry spans, no dashboard example)
 
 | # | Task | Complexity | Dependencies |
 |---|------|------------|--------------|
-| 56 | Design PoolMetrics interface | Medium | All previous |
+| 56 | ~~Design PoolMetrics interface~~ (done, 8264c38) | Medium | All previous |
 | 57 | Implement per-worker metrics collection | High | 56 |
-| 58 | Implement histogram for task latencies | High | 56 |
+| 58 | ~~Implement histogram for task latencies~~ (done, 8264c38) | High | 56 |
 | 59 | Add Prometheus-compatible metrics export | Medium | 56-58 |
 | 60 | Add OpenTelemetry trace integration | High | 56 |
 | 61 | Create metrics dashboard example | Medium | 59 |
@@ -298,13 +341,13 @@ SharedArrayBuffer Layout:
 
 ## Detailed Task Specifications
 
-### TASK 1: Design WorkerChoiceStrategy Interface
+### TASK 1: Design WorkerChoiceStrategy Interface ~~(done, 01ec86a)~~
 
 **Objective:** Create a pluggable interface for worker selection algorithms.
 
 **Files to Create:**
-- `src/strategies/types.ts`
-- `src/strategies/WorkerChoiceStrategy.ts`
+- ~~`src/strategies/types.ts`~~ (done: `src/ts/core/worker-choice-strategies.ts`)
+- ~~`src/strategies/WorkerChoiceStrategy.ts`~~ (done: `src/ts/core/worker-choice-strategies.ts`)
 
 **TypeScript Implementation:**
 ```typescript
@@ -382,11 +425,11 @@ export interface WorkerChoiceStrategy {
 
 ---
 
-### TASK 3: Implement Round Robin Strategy
+### TASK 3: Implement Round Robin Strategy ~~(done, 01ec86a: `RoundRobinStrategy` in `src/ts/core/worker-choice-strategies.ts`)~~
 
 **Objective:** Create the simplest balanced distribution strategy.
 
-**File:** `src/strategies/RoundRobinStrategy.ts`
+**File:** `src/ts/core/worker-choice-strategies.ts` (shipped; spec file was `src/strategies/RoundRobinStrategy.ts`)
 
 **TypeScript Implementation:**
 ```typescript
@@ -467,11 +510,11 @@ export class RoundRobinStrategy implements WorkerChoiceStrategy {
 
 ---
 
-### TASK 5: Implement Least Busy Strategy
+### TASK 5: Implement Least Busy Strategy ~~(done, 01ec86a: `LeastBusyStrategy` in `src/ts/core/worker-choice-strategies.ts`)~~
 
 **Objective:** Select worker with fewest active tasks (best for varying task durations).
 
-**File:** `src/strategies/LeastBusyStrategy.ts`
+**File:** `src/ts/core/worker-choice-strategies.ts` (shipped; spec file was `src/strategies/LeastBusyStrategy.ts`)
 
 **TypeScript Implementation:**
 ```typescript
@@ -539,11 +582,11 @@ export class LeastBusyStrategy implements WorkerChoiceStrategy {
 
 ---
 
-### TASK 6: Implement Fair Share Strategy
+### TASK 6: Implement Fair Share Strategy ~~(done, 01ec86a: `FairShareStrategy` in `src/ts/core/worker-choice-strategies.ts`)~~
 
 **Objective:** Balance based on actual CPU time consumed.
 
-**File:** `src/strategies/FairShareStrategy.ts`
+**File:** `src/ts/core/worker-choice-strategies.ts` (shipped; spec file was `src/strategies/FairShareStrategy.ts`)
 
 **TypeScript Implementation:**
 ```typescript
@@ -658,13 +701,15 @@ export class FairShareStrategy implements WorkerChoiceStrategy {
 
 ### TASK 18: Implement Atomic Sequence Number Operations
 
+> Open. Not implemented; part of Sprint 3.
+
 **Objective:** Create lock-free sequence number management for MPMC queue.
 
-**File:** `assembly/mpmc/atomic-seq.ts`
+**File:** `src/ts/assembly/mpmc/atomic-seq.ts`
 
 **AssemblyScript Implementation:**
 ```typescript
-// assembly/mpmc/atomic-seq.ts
+// src/ts/assembly/mpmc/atomic-seq.ts
 
 /**
  * Lock-free sequence number operations for MPMC queue.
@@ -846,13 +891,17 @@ export function approximateSize(headerOffset: u32): u32 {
 
 ### TASK 28: Implement Work Stealing (Half-Steal)
 
+> Partly done: `WorkStealingScheduler` shipped as `src/ts/core/work-stealing.ts` (01ec86a). It
+> steals single tasks from the victim tail; the one/half/all steal sizes and cooldown in this
+> spec are still open.
+
 **Objective:** Allow idle workers to steal tasks from busy workers.
 
-**File:** `src/stealing/WorkStealingScheduler.ts`
+**File:** `src/ts/core/work-stealing.ts` (shipped)
 
 **TypeScript Implementation:**
 ```typescript
-// src/stealing/WorkStealingScheduler.ts
+// src/ts/core/work-stealing.ts (spec sample; original planned path src/stealing/WorkStealingScheduler.ts)
 
 import type { WorkerInfo, TaskInfo } from '../strategies/types';
 import type { TaskQueue } from '../core/TaskQueue';
@@ -1026,22 +1075,26 @@ export class WorkStealingScheduler {
 ```
 
 **Acceptance Criteria:**
-- [ ] Steal from busiest worker
+- [x] ~~Steal from busiest worker~~ (done: `busiest-first` policy, 01ec86a)
 - [ ] Configurable steal size (one/half/all)
 - [ ] Cooldown to prevent thrashing
-- [ ] Statistics tracking
+- [x] ~~Statistics tracking~~ (done: `WorkStealingStats`, 01ec86a)
 
 ---
 
 ### TASK 35: Implement Scale-Up Logic
 
+> Partly done: scale-up/down decisions, thresholds, cooldown and idle timeout shipped as
+> `src/ts/workers/adaptive-scaler.ts` (8264c38), exported from `workerpool/full`. Open: the
+> `Pool`-level `_evaluateScaling()` wiring and typed scale events.
+
 **Objective:** Auto-scale workers when load increases.
 
-**File:** `src/pool/DynamicPool.ts`
+**File:** `src/ts/workers/DynamicPool.ts` (planned)
 
 **TypeScript Implementation:**
 ```typescript
-// src/pool/DynamicPool.ts (partial - scale-up logic)
+// src/ts/workers/DynamicPool.ts (planned; partial - scale-up logic lives in adaptive-scaler.ts, 8264c38)
 
 export interface ScalingOptions {
   /** Enable dynamic scaling */
@@ -1255,15 +1308,15 @@ export class DynamicPool extends Pool {
 
 ---
 
-### TASK 50: Implement Consistent Hashing for Worker Affinity
+### TASK 50: Implement Consistent Hashing for Worker Affinity ~~(done, 01ec86a)~~
 
 **Objective:** Route related tasks to the same worker using consistent hashing.
 
-**File:** `src/affinity/ConsistentHash.ts`
+**File:** `src/ts/core/task-affinity.ts` (shipped)
 
 **TypeScript Implementation:**
 ```typescript
-// src/affinity/ConsistentHash.ts
+// src/ts/core/task-affinity.ts
 
 /**
  * Consistent hashing ring for worker affinity.
@@ -1464,6 +1517,12 @@ export class ConsistentHashRing {
 
 ## API Design
 
+> **Status 2026-12-28:** Shipped today on `AdvancedPool`: `workerChoiceStrategy`,
+> `enableWorkStealing`/`stealingPolicy`, `affinityKey`/`affinityOptions`. Metrics ship as
+> `MetricsCollector`/`PoolMetrics` in `src/ts/core/metrics.ts`. Not implemented as specified:
+> `HighThroughputPoolOptions`, `scaling`, `backPressure`, `taskStealing` option object, `useWasm`,
+> `MetricsOptions`.
+
 ### New Pool Options
 
 ```typescript
@@ -1576,61 +1635,61 @@ const prometheus = pool.metricsPrometheus();
 ### New Files to Create
 
 **Strategies:**
-- [ ] `src/strategies/types.ts`
-- [ ] `src/strategies/WorkerChoiceStrategy.ts`
-- [ ] `src/strategies/RoundRobinStrategy.ts`
-- [ ] `src/strategies/LeastUsedStrategy.ts`
-- [ ] `src/strategies/LeastBusyStrategy.ts`
-- [ ] `src/strategies/LeastELUStrategy.ts`
-- [ ] `src/strategies/FairShareStrategy.ts`
-- [ ] `src/strategies/WeightedRoundRobinStrategy.ts`
-- [ ] `src/strategies/StrategyFactory.ts`
+- [x] ~~`src/strategies/types.ts`~~ (done: `src/ts/core/worker-choice-strategies.ts`, 01ec86a)
+- [x] ~~`src/strategies/WorkerChoiceStrategy.ts`~~ (done: `src/ts/core/worker-choice-strategies.ts`, 01ec86a)
+- [x] ~~`src/strategies/RoundRobinStrategy.ts`~~ (done: `src/ts/core/worker-choice-strategies.ts`, 01ec86a)
+- [x] ~~`src/strategies/LeastUsedStrategy.ts`~~ (done: `src/ts/core/worker-choice-strategies.ts`, 01ec86a)
+- [x] ~~`src/strategies/LeastBusyStrategy.ts`~~ (done: `src/ts/core/worker-choice-strategies.ts`, 01ec86a)
+- [ ] `src/strategies/LeastELUStrategy.ts` (open; no ELU monitoring exists — planned home `src/ts/core/worker-choice-strategies.ts`)
+- [x] ~~`src/strategies/FairShareStrategy.ts`~~ (done: `src/ts/core/worker-choice-strategies.ts`, 01ec86a)
+- [x] ~~`src/strategies/WeightedRoundRobinStrategy.ts`~~ (done: `src/ts/core/worker-choice-strategies.ts`, 01ec86a)
+- [x] ~~`src/strategies/StrategyFactory.ts`~~ (done: `WorkerChoiceStrategyManager`, 01ec86a)
 
 **WASM Queue:**
-- [ ] `assembly/mpmc/types.ts`
-- [ ] `assembly/mpmc/atomic-seq.ts`
-- [ ] `assembly/mpmc/mpmc-queue.ts`
-- [ ] `assembly/mpmc/worker-stats.ts`
-- [ ] `src/wasm/MPMCQueueBridge.ts`
+- [ ] `src/ts/assembly/mpmc/types.ts`
+- [ ] `src/ts/assembly/mpmc/atomic-seq.ts`
+- [ ] `src/ts/assembly/mpmc/mpmc-queue.ts`
+- [ ] `src/ts/assembly/mpmc/worker-stats.ts`
+- [ ] `src/ts/wasm/MPMCQueueBridge.ts`
 
 **Task Stealing:**
-- [ ] `src/stealing/types.ts`
-- [ ] `src/stealing/WorkStealingScheduler.ts`
-- [ ] `src/stealing/LocalQueue.ts`
+- [x] ~~`src/stealing/types.ts`~~ (done: `StealingPolicy`/`StealingOptions` in `src/ts/core/work-stealing.ts`, 01ec86a)
+- [x] ~~`src/stealing/WorkStealingScheduler.ts`~~ (done: `src/ts/core/work-stealing.ts`, 01ec86a)
+- [x] ~~`src/stealing/LocalQueue.ts`~~ (done as TypeScript deques in `src/ts/core/work-stealing.ts`, 01ec86a; the SharedArrayBuffer variant is open)
 
 **Dynamic Scaling:**
-- [ ] `src/pool/DynamicPool.ts`
-- [ ] `src/pool/ScalingPolicy.ts`
+- [ ] `src/pool/DynamicPool.ts` (planned `src/ts/workers/DynamicPool.ts`; partial: `src/ts/workers/adaptive-scaler.ts` shipped, 8264c38)
+- [ ] `src/pool/ScalingPolicy.ts` (planned `src/ts/workers/ScalingPolicy.ts`; thresholds/cooldown live in `adaptive-scaler.ts`, 8264c38)
 
 **Back-Pressure:**
-- [ ] `src/backpressure/types.ts`
-- [ ] `src/backpressure/policies/RejectPolicy.ts`
-- [ ] `src/backpressure/policies/DropOldestPolicy.ts`
-- [ ] `src/backpressure/policies/BlockPolicy.ts`
-- [ ] `src/backpressure/policies/CallerRunsPolicy.ts`
+- [ ] `src/ts/backpressure/types.ts`
+- [ ] `src/ts/backpressure/policies/RejectPolicy.ts`
+- [ ] `src/ts/backpressure/policies/DropOldestPolicy.ts`
+- [ ] `src/ts/backpressure/policies/BlockPolicy.ts`
+- [ ] `src/ts/backpressure/policies/CallerRunsPolicy.ts`
 
 **Affinity:**
-- [ ] `src/affinity/ConsistentHash.ts`
-- [ ] `src/affinity/AffinityManager.ts`
+- [x] ~~`src/affinity/ConsistentHash.ts`~~ (done: `src/ts/core/task-affinity.ts`, 01ec86a)
+- [x] ~~`src/affinity/AffinityManager.ts`~~ (done: `TaskAffinityRouter` in `src/ts/core/task-affinity.ts`, 01ec86a)
 
 **Metrics:**
-- [ ] `src/metrics/types.ts`
-- [ ] `src/metrics/PoolMetrics.ts`
-- [ ] `src/metrics/Histogram.ts`
-- [ ] `src/metrics/PrometheusExporter.ts`
+- [x] ~~`src/metrics/types.ts`~~ (done: `src/ts/core/metrics.ts`, 8264c38)
+- [x] ~~`src/metrics/PoolMetrics.ts`~~ (done: `PoolMetrics` in `src/ts/core/metrics.ts`, 8264c38)
+- [x] ~~`src/metrics/Histogram.ts`~~ (done: `src/ts/assembly/histogram.ts` + `LatencyHistogram`, 8264c38)
+- [ ] `src/ts/core/PrometheusExporter.ts`
 
 **Tests:**
-- [ ] `test/strategies/*.test.ts`
-- [ ] `test/mpmc/*.test.ts`
-- [ ] `test/stealing/*.test.ts`
-- [ ] `test/scaling/*.test.ts`
-- [ ] `test/affinity/*.test.ts`
-- [ ] `test/metrics/*.test.ts`
+- [x] ~~`test/strategies/*.test.ts`~~ (done: `test/ts/worker-choice-strategies.vitest.ts`)
+- [ ] `test/ts/mpmc/*.vitest.ts`
+- [x] ~~`test/stealing/*.test.ts`~~ (done: `test/ts/work-stealing.vitest.ts`)
+- [ ] `test/ts/scaling/*.vitest.ts`
+- [x] ~~`test/affinity/*.test.ts`~~ (done: `test/ts/task-affinity.vitest.ts`, `test/ts/session-manager.vitest.ts`)
+- [ ] `test/ts/metrics/*.vitest.ts` (partial: `test/ts/metrics.vitest.ts` covers collector/histogram; Prometheus/OpenTelemetry tests are open)
 
 **Benchmarks:**
-- [ ] `benchmark/strategies.bench.ts`
-- [ ] `benchmark/queue.bench.ts`
-- [ ] `benchmark/throughput.bench.ts`
+- [x] ~~`benchmark/strategies.bench.ts`~~ (done: strategy comparison in `benchmark/benchmark.ts` + `benchmark/work-stealing-quick.js`, b95c923)
+- [ ] `benchmark/queue.bench.ts` (open with Sprint 3)
+- [ ] `benchmark/throughput.bench.ts` (partial coverage in `benchmark/benchmark.ts`)
 - [ ] `benchmark/scaling.bench.ts`
 
 ---

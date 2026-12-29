@@ -4,18 +4,22 @@
   "title": "Enhanced Metrics & Observability",
   "week": "Week 15-16",
   "effort": "28-32 hours",
-  "status": "pending",
+  "status": "in-progress",
   "prerequisite": "All previous Phase 2 sprints complete",
   "tasks": [
     {
       "id": 56,
       "category": "Metrics Interface",
       "description": "Design PoolMetrics interface - Define comprehensive metrics structure including throughput (tasksPerSecond, avgLatencyMs), per-worker stats, queue metrics, scaling events, latency histogram, stealing stats, affinity stats. Create MetricsOptions for configuration.",
-      "status": "pending",
+      "status": "completed",
       "estimatedHours": 3,
       "complexity": "Medium",
-      "dependencies": ["All previous"],
-      "files": ["src/metrics/types.ts"]
+      "dependencies": [
+        "All previous"
+      ],
+      "files": [
+        "src/metrics/types.ts"
+      ]
     },
     {
       "id": 57,
@@ -24,18 +28,26 @@
       "status": "pending",
       "estimatedHours": 4,
       "complexity": "High",
-      "dependencies": [56],
-      "files": ["src/metrics/WorkerMetricsCollector.ts"]
+      "dependencies": [
+        56
+      ],
+      "files": [
+        "src/ts/core/WorkerMetricsCollector.ts"
+      ]
     },
     {
       "id": 58,
       "category": "Latency Histogram",
       "description": "Implement histogram for task latencies - Create Histogram class with configurable buckets (default: 1, 5, 10, 25, 50, 100, 250, 500, 1000ms). Track count per bucket, compute percentiles (p50, p90, p95, p99, p999), support reset for time windows.",
-      "status": "pending",
+      "status": "completed",
       "estimatedHours": 4,
       "complexity": "High",
-      "dependencies": [56],
-      "files": ["src/metrics/Histogram.ts"]
+      "dependencies": [
+        56
+      ],
+      "files": [
+        "src/metrics/Histogram.ts"
+      ]
     },
     {
       "id": 59,
@@ -44,8 +56,14 @@
       "status": "pending",
       "estimatedHours": 4,
       "complexity": "Medium",
-      "dependencies": [56, 57, 58],
-      "files": ["src/metrics/PrometheusExporter.ts"]
+      "dependencies": [
+        56,
+        57,
+        58
+      ],
+      "files": [
+        "src/ts/core/PrometheusExporter.ts"
+      ]
     },
     {
       "id": 60,
@@ -54,8 +72,13 @@
       "status": "pending",
       "estimatedHours": 5,
       "complexity": "High",
-      "dependencies": [56],
-      "files": ["src/metrics/OpenTelemetryInstrumentation.ts", "src/metrics/tracing.ts"]
+      "dependencies": [
+        56
+      ],
+      "files": [
+        "src/ts/core/OpenTelemetryInstrumentation.ts",
+        "src/ts/core/tracing.ts"
+      ]
     },
     {
       "id": 61,
@@ -64,8 +87,14 @@
       "status": "pending",
       "estimatedHours": 3,
       "complexity": "Medium",
-      "dependencies": [59],
-      "files": ["examples/metrics/grafana-dashboard.json", "examples/metrics/README.md", "examples/metrics/prometheus-setup.ts"]
+      "dependencies": [
+        59
+      ],
+      "files": [
+        "examples/metrics/grafana-dashboard.json",
+        "examples/metrics/README.md",
+        "examples/metrics/prometheus-setup.ts"
+      ]
     },
     {
       "id": 62,
@@ -74,8 +103,20 @@
       "status": "pending",
       "estimatedHours": 5,
       "complexity": "High",
-      "dependencies": [56, 57, 58, 59, 60, 61],
-      "files": ["test/metrics/PoolMetrics.test.ts", "test/metrics/Histogram.test.ts", "test/metrics/PrometheusExporter.test.ts", "test/metrics/OpenTelemetry.test.ts"]
+      "dependencies": [
+        56,
+        57,
+        58,
+        59,
+        60,
+        61
+      ],
+      "files": [
+        "test/ts/metrics/PoolMetrics.test.ts",
+        "test/ts/metrics/Histogram.test.ts",
+        "test/ts/metrics/PrometheusExporter.test.ts",
+        "test/ts/metrics/OpenTelemetry.test.ts"
+      ]
     }
   ],
   "successCriteria": [
@@ -110,5 +151,6 @@
     "package.json"
   ],
   "totalEstimatedHours": 28,
-  "notes": "This sprint completes Phase 2 with production-ready observability. Prometheus is the de-facto standard for metrics in cloud-native environments. OpenTelemetry provides distributed tracing for debugging. Both integrations are optional and tree-shakeable to avoid bloating the bundle for users who don't need them."
+  "notes": "This sprint completes Phase 2 with production-ready observability. Prometheus is the de-facto standard for metrics in cloud-native environments. OpenTelemetry provides distributed tracing for debugging. Both integrations are optional and tree-shakeable to avoid bloating the bundle for users who don't need them.",
+  "note": "Status verified 2026-12-28: PoolMetrics, worker utilization and latency histogram shipped (src/ts/core/metrics.ts, 36 tests; stealing/affinity stats live in their own stats objects). Still open: eluPercent per-worker field, Prometheus exporter, OpenTelemetry spans, Grafana dashboard example."
 }

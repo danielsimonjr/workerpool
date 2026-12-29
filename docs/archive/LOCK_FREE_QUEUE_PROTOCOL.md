@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: protocol implemented: c8723d7, e977467; magic 0x57504F4C at src/ts/assembly/memory.ts).
+
 # Lock-Free Queue Protocol Specification
 
 This document specifies the lock-free concurrent queue protocol used by the workerpool WASM implementation.

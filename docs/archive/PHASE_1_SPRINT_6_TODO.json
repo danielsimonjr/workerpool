@@ -1,4 +1,6 @@
 {
+  "archiveNote": "> Archived 2026-12-28: completed (evidence: Phase 1 Sprint 6 shipped in ffbab20).",
+
   "sprint": 6,
   "title": "Zero-Copy & SharedArrayBuffer",
   "week": "Week 11-12",

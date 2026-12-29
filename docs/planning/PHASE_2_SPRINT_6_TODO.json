@@ -14,8 +14,13 @@
       "status": "pending",
       "estimatedHours": 3,
       "complexity": "Medium",
-      "dependencies": ["Sprint 3"],
-      "files": ["src/backpressure/types.ts", "src/backpressure/BackPressurePolicy.ts"]
+      "dependencies": [
+        "Sprint 3"
+      ],
+      "files": [
+        "src/ts/backpressure/types.ts",
+        "src/ts/backpressure/BackPressurePolicy.ts"
+      ]
     },
     {
       "id": 42,
@@ -24,8 +29,13 @@
       "status": "pending",
       "estimatedHours": 2,
       "complexity": "Low",
-      "dependencies": [41],
-      "files": ["src/backpressure/policies/RejectPolicy.ts", "src/backpressure/errors.ts"]
+      "dependencies": [
+        41
+      ],
+      "files": [
+        "src/ts/backpressure/policies/RejectPolicy.ts",
+        "src/ts/backpressure/errors.ts"
+      ]
     },
     {
       "id": 43,
@@ -34,8 +44,12 @@
       "status": "pending",
       "estimatedHours": 3,
       "complexity": "Medium",
-      "dependencies": [41],
-      "files": ["src/backpressure/policies/DropOldestPolicy.ts"]
+      "dependencies": [
+        41
+      ],
+      "files": [
+        "src/ts/backpressure/policies/DropOldestPolicy.ts"
+      ]
     },
     {
       "id": 44,
@@ -44,8 +58,12 @@
       "status": "pending",
       "estimatedHours": 2,
       "complexity": "Medium",
-      "dependencies": [41],
-      "files": ["src/backpressure/policies/DropNewestPolicy.ts"]
+      "dependencies": [
+        41
+      ],
+      "files": [
+        "src/ts/backpressure/policies/DropNewestPolicy.ts"
+      ]
     },
     {
       "id": 45,
@@ -54,8 +72,12 @@
       "status": "pending",
       "estimatedHours": 4,
       "complexity": "High",
-      "dependencies": [41],
-      "files": ["src/backpressure/policies/BlockPolicy.ts"]
+      "dependencies": [
+        41
+      ],
+      "files": [
+        "src/ts/backpressure/policies/BlockPolicy.ts"
+      ]
     },
     {
       "id": 46,
@@ -64,8 +86,12 @@
       "status": "pending",
       "estimatedHours": 4,
       "complexity": "High",
-      "dependencies": [41],
-      "files": ["src/backpressure/policies/CallerRunsPolicy.ts"]
+      "dependencies": [
+        41
+      ],
+      "files": [
+        "src/ts/backpressure/policies/CallerRunsPolicy.ts"
+      ]
     },
     {
       "id": 47,
@@ -74,8 +100,17 @@
       "status": "pending",
       "estimatedHours": 3,
       "complexity": "Medium",
-      "dependencies": [42, 43, 44, 45, 46],
-      "files": ["src/backpressure/BackPressureMetrics.ts", "src/backpressure/types.ts"]
+      "dependencies": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "files": [
+        "src/ts/backpressure/BackPressureMetrics.ts",
+        "src/ts/backpressure/types.ts"
+      ]
     },
     {
       "id": 48,
@@ -84,8 +119,23 @@
       "status": "pending",
       "estimatedHours": 5,
       "complexity": "High",
-      "dependencies": [41, 42, 43, 44, 45, 46, 47],
-      "files": ["test/backpressure/RejectPolicy.test.ts", "test/backpressure/DropOldest.test.ts", "test/backpressure/DropNewest.test.ts", "test/backpressure/BlockPolicy.test.ts", "test/backpressure/CallerRuns.test.ts", "test/backpressure/Metrics.test.ts"]
+      "dependencies": [
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "files": [
+        "test/ts/backpressure/RejectPolicy.test.ts",
+        "test/ts/backpressure/DropOldest.test.ts",
+        "test/ts/backpressure/DropNewest.test.ts",
+        "test/ts/backpressure/BlockPolicy.test.ts",
+        "test/ts/backpressure/CallerRuns.test.ts",
+        "test/ts/backpressure/Metrics.test.ts"
+      ]
     }
   ],
   "successCriteria": [
@@ -98,27 +148,28 @@
     "Metrics accurately track back-pressure activity"
   ],
   "filesCreated": [
-    "src/backpressure/types.ts",
-    "src/backpressure/BackPressurePolicy.ts",
-    "src/backpressure/errors.ts",
-    "src/backpressure/policies/RejectPolicy.ts",
-    "src/backpressure/policies/DropOldestPolicy.ts",
-    "src/backpressure/policies/DropNewestPolicy.ts",
-    "src/backpressure/policies/BlockPolicy.ts",
-    "src/backpressure/policies/CallerRunsPolicy.ts",
-    "src/backpressure/BackPressureMetrics.ts",
-    "src/backpressure/index.ts",
-    "test/backpressure/RejectPolicy.test.ts",
-    "test/backpressure/DropOldest.test.ts",
-    "test/backpressure/DropNewest.test.ts",
-    "test/backpressure/BlockPolicy.test.ts",
-    "test/backpressure/CallerRuns.test.ts",
-    "test/backpressure/Metrics.test.ts"
+    "src/ts/backpressure/types.ts",
+    "src/ts/backpressure/BackPressurePolicy.ts",
+    "src/ts/backpressure/errors.ts",
+    "src/ts/backpressure/policies/RejectPolicy.ts",
+    "src/ts/backpressure/policies/DropOldestPolicy.ts",
+    "src/ts/backpressure/policies/DropNewestPolicy.ts",
+    "src/ts/backpressure/policies/BlockPolicy.ts",
+    "src/ts/backpressure/policies/CallerRunsPolicy.ts",
+    "src/ts/backpressure/BackPressureMetrics.ts",
+    "src/ts/backpressure/index.ts",
+    "test/ts/backpressure/RejectPolicy.test.ts",
+    "test/ts/backpressure/DropOldest.test.ts",
+    "test/ts/backpressure/DropNewest.test.ts",
+    "test/ts/backpressure/BlockPolicy.test.ts",
+    "test/ts/backpressure/CallerRuns.test.ts",
+    "test/ts/backpressure/Metrics.test.ts"
   ],
   "filesModified": [
     "src/core/Pool.ts",
     "src/types/index.ts"
   ],
   "totalEstimatedHours": 26,
-  "notes": "Back-pressure management prevents queue overflow in high-throughput scenarios. The 'reject' policy maintains current behavior and is the default. Other policies provide flexibility for different use cases. Caller-runs policy has limitations for functions that require worker context."
+  "notes": "Back-pressure management prevents queue overflow in high-throughput scenarios. The 'reject' policy maintains current behavior and is the default. Other policies provide flexibility for different use cases. Caller-runs policy has limitations for functions that require worker context.",
+  "note": "Status verified 2026-12-28: not implemented. Partial primitives exist: BACKPRESSURE_EXCEEDED error code, result-stream high-water mark, maxQueueSize/maxQueueMemory. Policy classes (reject/drop/block/caller-runs) are absent."
 }

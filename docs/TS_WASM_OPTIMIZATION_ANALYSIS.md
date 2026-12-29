@@ -148,11 +148,11 @@ private taskMap: Map<number, Task<T>> = new Map();
 
 ## 3. SIMD/Parallel Processing Opportunities
 
-### 3.1 SIMD Batch Processor Currently Disabled
+### 3.1 SIMD Batch Processor Not Wired Into the Hot Path
 
-**File:** `src/ts/wasm/simd-processor.ts` (lines 277-281)
+**File:** `src/ts/assembly/simd-batch.ts` (the planned `src/ts/wasm/simd-processor.ts` bridge was never created)
 
-**Current Status:**
+**Original Status (at time of analysis; the bridge was never created):**
 ```typescript
 export function canUseSIMD(): boolean {
   return canUseWasm() && false; // Disabled until WASM module is ready
@@ -166,7 +166,7 @@ export function canUseSIMD(): boolean {
 
 **Files Involved:**
 - `src/ts/assembly/simd-batch.ts` - SIMD implementations
-- `src/ts/wasm/simd-processor.ts` - JS bridge (disabled)
+- `src/ts/assembly/simd-batch.ts` - AssemblyScript SIMD module (exported from `src/ts/assembly/index.ts`; no caller outside `assembly/`)
 
 **Potential Gains:**
 
@@ -409,7 +409,9 @@ private serializeMessage(message: unknown): { bytes: Uint8Array; type: number } 
 
 ### 6.2 Work-Stealing Queue Pattern
 
-**Not Currently Implemented**
+**Implemented in TypeScript** (`src/ts/core/work-stealing.ts`, 01ec86a): per-worker deques, victim
+policies (random, round-robin, busiest-first, neighbor) and `WorkStealingStats`. The batch
+executor still uses semaphore concurrency, and the WASM/SAB deque variant is open.
 
 ```typescript
 // Missing: Work-stealing queue for batch execution
@@ -431,7 +433,7 @@ private serializeMessage(message: unknown): { bytes: Uint8Array; type: number } 
 
 | Optimization | File | Time | Expected Gain | Status |
 |-------------|------|------|---------------|--------|
-| Enable SIMD Processor | `src/ts/wasm/simd-processor.ts` | 1 hour | 3-4x for numeric ops | Pending (requires WASM build) |
+| Enable SIMD Processor | `src/ts/assembly/simd-batch.ts` | 1 hour | 3-4x for numeric ops | Open: module ships and is exported, but nothing outside `assembly/` calls it |
 | Metrics Circular Buffer | `src/ts/core/metrics.ts` | 2 hours | 15-20% GC reduction | ✅ **COMPLETED** |
 | WorkerHandler Map Conversion | `src/ts/core/WorkerHandler.ts` | 1 hour | Better iteration perf | ✅ **COMPLETED** |
 | Pre-allocate FIFO capacity | `src/ts/core/TaskQueue.ts` | 1 hour | Reduce grow() calls | ✅ **COMPLETED** |
@@ -456,25 +458,30 @@ private serializeMessage(message: unknown): { bytes: Uint8Array; type: number } 
 
 ### Medium-Term (1-2 weeks)
 
-| Optimization | File | Complexity | Expected Gain |
-|-------------|------|------------|---------------|
-| WASM Ring Buffer integration | `src/ts/core/Pool.ts` | High | 20-30% throughput |
-| Pool worker bitmap | `src/ts/core/Pool.ts` | Medium | 10-15% dispatch |
-| Batch parameter pre-serialization | `src/ts/core/batch-executor.ts` | Medium | 25-30% IPC reduction |
-| SharedMemory contention fix | `src/ts/platform/shared-memory.ts` | Medium | 15-20% under load |
+| Optimization | File | Complexity | Expected Gain | Status |
+|-------------|------|------------|---------------|--------|
+| WASM Ring Buffer integration | `src/ts/core/Pool.ts` | High | 20-30% throughput | Partial: JS O(1) circular buffers shipped (79e49f7, 7cb8d0a); WASM ring buffer stays opt-in via `WasmTaskQueue` |
+| Pool worker bitmap | `src/ts/core/Pool.ts` | Medium | 10-15% dispatch | ✅ Done (`src/ts/core/worker-bitmap.ts`, 644311a) |
+| Batch parameter pre-serialization | `src/ts/core/batch-executor.ts` | Medium | 25-30% IPC reduction | Open (`binary-serializer.ts` exists but `batch-executor` does not use it) |
+| SharedMemory contention fix | `src/ts/platform/shared-memory.ts` | Medium | 15-20% under load | Open (`SLOT_CONTENTION` is reported; pre-reserve not implemented) |
 
 ### Long-Term (1+ month)
 
-| Optimization | Impact | Complexity |
-|-------------|--------|------------|
-| Work-stealing queues | High concurrency gains | High |
-| Atomic sift operations | Thread-safe priority queue | High |
-| Binary message protocol | 40% serialization reduction | High |
-| Adaptive scaling improvements | Better auto-tuning | Medium |
+| Optimization | Impact | Complexity | Status |
+|-------------|--------|------------|--------|
+| Work-stealing queues | High concurrency gains | High | ✅ Done (TypeScript scheduler, 01ec86a; WASM deque variant open) |
+| Atomic sift operations | Thread-safe priority queue | High | ✅ Done (`src/ts/assembly/priority-queue.ts`, e977467) |
+| Binary message protocol | 40% serialization reduction | High | ✅ Done (`src/ts/assembly/binary-protocol.ts` + `src/ts/core/binary-serializer.ts`, ac5efa4) |
+| Adaptive scaling improvements | Better auto-tuning | Medium | ✅ Done (`src/ts/workers/adaptive-scaler.ts`, 8264c38) |
 
 ---
 
 ## 8. Priority Matrix
+
+> Status 2026-12-28: done — worker bitmap (644311a), metrics/WorkerHandler quick wins (7cb8d0a),
+> atomic sift (e977467), work stealing (01ec86a), SIMD module built but unwired. Open — WASM ring
+> buffer in `Pool`, batch pre-serialization, SharedMemory pre-reserve, message-batcher binary
+> encoding, batch-executor stealing.
 
 | File | Current Issue | Optimization | Priority | Complexity |
 |------|---------------|--------------|----------|-----------|
@@ -485,7 +492,7 @@ private serializeMessage(message: unknown): { bytes: Uint8Array; type: number } 
 | `src/ts/core/batch-executor.ts` | Sequential concurrency | Work-stealing | HIGH | MEDIUM |
 | `src/ts/assembly/priority-queue.ts` | Non-atomic sift | Atomic operations | MEDIUM | MEDIUM |
 | `src/ts/wasm/WasmTaskQueue.ts` | Dual task storage | Single WASM slot | MEDIUM | HIGH |
-| `src/ts/wasm/simd-processor.ts` | Disabled SIMD | Enable + integrate | MEDIUM | LOW |
+| `src/ts/assembly/simd-batch.ts` | SIMD module unwired | Integrate into hot path | MEDIUM | LOW |
 | `src/ts/platform/shared-memory.ts` | Slot contention | Pre-reserve | MEDIUM | MEDIUM |
 | `src/ts/platform/message-batcher.ts` | JSON overhead | Binary encoding | LOW | MEDIUM |
 

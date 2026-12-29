@@ -90,30 +90,30 @@ Based on CHANGELOG.md and planning documents:
 ### 2.1 Not Yet Implemented (From Plans)
 
 **Phase 1 Remaining:**
-- [ ] Batch operations (`pool.execBatch()`, `pool.map()`)
-- [ ] SharedArrayBuffer message channel
-- [ ] Work stealing scheduler
-- [ ] Worker pre-warming cache
-- [ ] Adaptive min/max scaling
+- [x] ~~Batch operations (`pool.execBatch()`, `pool.map()`)~~ (done, c7fbfeb)
+- [x] ~~SharedArrayBuffer message channel~~ (done, ffbab20: `src/ts/platform/shared-memory.ts` + `channel-factory.ts`)
+- [x] ~~Work stealing scheduler~~ (done, 01ec86a: `src/ts/core/work-stealing.ts`)
+- [x] ~~Worker pre-warming cache~~ (done, 8264c38: `src/ts/workers/WorkerCache.ts` + `pool.warmup()`)
+- [x] ~~Adaptive min/max scaling~~ (done, 8264c38: `src/ts/workers/adaptive-scaler.ts`)
 
 **Phase 2 (v12.0 Roadmap):**
-- [ ] Worker choice strategies (round-robin, least-busy, fair-share)
-- [ ] Dynamic scaling policies
-- [ ] Task stealing between workers
-- [ ] Back-pressure management
-- [ ] Worker affinity with consistent hashing
-- [ ] Prometheus/OpenTelemetry metrics
+- [x] ~~Worker choice strategies (round-robin, least-busy, fair-share)~~ (done, 01ec86a: six strategies in `src/ts/core/worker-choice-strategies.ts`)
+- [x] ~~Dynamic scaling policies~~ (done, 8264c38: `AdaptiveScaler`; Pool wiring still open)
+- [x] ~~Task stealing between workers~~ (done, 01ec86a: TypeScript scheduler; WASM deque variant open)
+- [ ] Back-pressure management (open: no policy classes; `maxQueueSize` rejects on full)
+- [x] ~~Worker affinity with consistent hashing~~ (done, 01ec86a: `src/ts/core/task-affinity.ts`)
+- [ ] Prometheus/OpenTelemetry metrics (open: in-process `MetricsCollector` exists, no exporters)
 
 ### 2.2 Not in Current Plans (Recommendations)
 
 | Feature | Value | Complexity |
 |---------|-------|------------|
 | **Async Iterator API** | Modern streaming | Low |
-| **Circuit Breaker** | Fault tolerance | Medium |
+| ~~**Circuit Breaker**~~ (done, ac5efa4: `CircuitBreakerOptions` in `src/ts/core/Pool.ts`) | Fault tolerance | Medium |
 | **Request Coalescing** | Dedupe identical tasks | Medium |
 | **Resource Limits** | Memory/CPU per task | High |
 | **Structured Cloning Optimization** | Performance | Medium |
-| **Deno/Bun Support** | Runtime compatibility | Medium |
+| Bun support done (0ce0782); **Deno** still open | Runtime compatibility | Medium |
 | **Worker Pool Groups** | Multi-pool orchestration | High |
 
 ---
@@ -123,7 +123,7 @@ Based on CHANGELOG.md and planning documents:
 ### 3.1 High Priority (Quick Wins)
 
 #### A. Complete TypeScript Migration Switch
-**Current:** Rollup uses `src/index.js`
+**Current:** Rollup uses `src/js/index.js` (the TypeScript entry `src/ts/index.ts` ships as the `workerpool/modern` export)
 **Target:** Switch to `src/index.ts`
 
 ```javascript
@@ -163,8 +163,8 @@ for await (const result of pool.stream('processItems', itemsIterator)) {
 
 ### 3.2 Medium Priority (Strategic)
 
-#### D. Implement Batch Operations
-The batch API is designed but not implemented:
+#### D. Implement Batch Operations ~~(done, c7fbfeb)~~
+The batch API ~~is designed but not implemented~~ ships today (`pool.execBatch()` at `src/ts/core/Pool.ts:797`, plus `pool.map()`):
 
 ```typescript
 // High-value API additions
@@ -173,10 +173,10 @@ const mapped = await pool.map(items, item => transform(item));
 ```
 
 **Impact:** 5-10x throughput improvement for bulk operations
-**Effort:** Medium (design exists in PHASE_1_REFACTORING_PLAN.md)
+**Effort:** Medium (~~design exists in PHASE_1_REFACTORING_PLAN.md~~ — shipped as `pool.execBatch()`, c7fbfeb; plan archived at `docs/archive/PHASE_1_REFACTORING_PLAN.md`)
 
-#### E. Worker Choice Strategies
-Implement at least 3 strategies from Phase 2 plan:
+#### E. Worker Choice Strategies ~~(done, 01ec86a)~~
+~~Implement at least 3 strategies from Phase 2 plan~~ (shipped: six strategies in `src/ts/core/worker-choice-strategies.ts`, used by `AdvancedPool`):
 1. Round-robin (simplest load balancing)
 2. Least-busy (optimal for varying durations)
 3. Weighted round-robin (for heterogeneous workers)
@@ -184,7 +184,9 @@ Implement at least 3 strategies from Phase 2 plan:
 **Impact:** Better resource utilization
 **Effort:** Medium (detailed specs exist)
 
-#### F. Circuit Breaker Pattern
+#### F. Circuit Breaker Pattern ~~(done, ac5efa4)~~
+Implemented as `CircuitBreakerOptions` in `src/ts/core/Pool.ts` (threshold, half-open state, reset timing). The option shape below is the original proposal:
+
 ```typescript
 const pool = workerpool.pool('./worker.js', {
   circuitBreaker: {
@@ -202,6 +204,10 @@ const pool = workerpool.pool('./worker.js', {
 ### 3.3 Low Priority (Future Enhancements)
 
 #### G. Observability Integration
+
+> Partly done: in-process metrics ship as `MetricsCollector`/`PoolMetrics` (`src/ts/core/metrics.ts`).
+> The OpenTelemetry/Prometheus integration below is still open.
+
 ```typescript
 // OpenTelemetry integration
 const pool = workerpool.pool('./worker.js', {
@@ -315,7 +321,7 @@ describe('Worker Crash Recovery', () => {
 
 docs/
 ├── API_REFERENCE.md          # Generated from JSDoc/TypeScript
-├── MIGRATION_v10_to_v11.md   # Breaking changes, upgrade steps
+├── ~~MIGRATION_v10_to_v11.md~~ (done: docs/MIGRATION_v10_to_v11.md)
 ├── PERFORMANCE_TUNING.md     # Queue strategies, worker counts, WASM
 ├── TROUBLESHOOTING.md        # Common issues and solutions
 └── FEATURE_MATRIX.md         # Platform/runtime capability matrix
@@ -338,7 +344,7 @@ AssemblyScript → asc → dist/*.wasm
 
 | Improvement | Benefit | Effort |
 |-------------|---------|--------|
-| **Vitest migration** | Faster tests, better TS support | Medium |
+| ~~**Vitest migration**~~ (partly done: vitest runs `test/ts/`; mocha still runs `test/js/`) | Faster tests, better TS support | Medium |
 | **Changesets** | Automated versioning | Low |
 | **Size-limit CI** | Bundle size tracking | Low |
 | **Benchmark CI** | Performance regression detection | Medium |

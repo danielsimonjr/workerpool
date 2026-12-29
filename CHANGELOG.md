@@ -243,7 +243,7 @@ This is a fork of [josdejong/workerpool](https://github.com/josdejong/workerpool
     - `transferNested`: Search nested objects for transferables (default: true)
     - `transferShared`: Include SharedArrayBuffers (default: false)
   - Manual `options.transfer` still takes precedence if explicitly specified
-- **Codebase Audit Documentation** (`docs/UNINTEGRATED_MODULES.md`):
+- **Codebase Audit Documentation** (`docs/archive/UNINTEGRATED_MODULES.md`):
   - Comprehensive audit of all TypeScript modules
   - Categorized modules: Fully integrated, High-value to integrate, Optional/Advanced, WASM
   - Clear integration roadmap for HeartbeatMonitor, FunctionCache, KWayMerge, AutoTransfer
@@ -582,7 +582,7 @@ This is a fork of [josdejong/workerpool](https://github.com/josdejong/workerpool
   - Progress throttling: Configurable callback frequency to reduce overhead
   - SIMD batch processor (AssemblyScript): simdMapF32, simdReduceF32, simdDotProduct
   - Scalar fallback: Full functionality when WASM SIMD unavailable
-  - Batch API design documentation (docs/planning/BATCH_API_DESIGN.md)
+  - Batch API design documentation (docs/archive/BATCH_API_DESIGN.md)
 
 - **Sprint 8: API Finalization & Documentation**
   - Breaking changes documentation (docs/BREAKING_CHANGES.md)

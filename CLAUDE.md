@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **workerpool** (`@danielsimonjr/workerpool`) is a thread pool implementation that runs on both Node.js and browsers. It offloads CPU-intensive tasks to worker processes/threads. This is a fork of [josdejong/workerpool](https://github.com/josdejong/workerpool) with additional TypeScript, WASM, and Bun runtime support.
 
-**Version**: 10.2.1
+**Version**: 10.2.2
 **License**: Apache-2.0
 
 ## Build & Test Commands
@@ -94,15 +94,17 @@ src/
 │   ├── index.ts, minimal.ts, full.ts   # Entry points (modern/minimal/full)
 │   ├── errors.ts, debug.ts             # Error classes & debug utilities
 │   │
-│   ├── core/              # Pool, WorkerHandler, Promise, TaskQueue, metrics,
-│   │                      # parallel-processing, session-manager, batch-executor,
-│   │                      # heartbeat, worker-bitmap, k-way-merge, simd-processor
+│   ├── core/              # Pool, AdvancedPool, WorkerHandler, Promise, TaskQueue,
+│   │                      # metrics, parallel-processing, session-manager,
+│   │                      # batch-executor, heartbeat, worker-bitmap, k-way-merge,
+│   │                      # work-stealing, worker-choice-strategies, task-affinity,
+│   │                      # function-cache, auto-transfer, binary-serializer
 │   │
-│   ├── platform/          # environment, transfer, capabilities, worker-url,
-│   │                      # channel-factory, message-batcher, shared-memory
+│   ├── platform/          # environment, transfer, transfer-detection, capabilities,
+│   │                      # worker-url, channel-factory, message-batcher,
+│   │                      # shared-memory, result-stream
 │   │
-│   ├── workers/           # worker, WorkerCache, adaptive-scaler, affinity,
-│   │                      # health-monitor, recycler
+│   ├── workers/           # worker, WorkerCache, adaptive-scaler
 │   │
 │   ├── wasm/              # WasmBridge, WasmLoader, WasmTaskQueue, feature-detection
 │   │
@@ -236,10 +238,13 @@ Located in `scripts/`:
 ## Documentation
 
 The `docs/` directory contains additional documentation:
+- `README.md` - Index of active documents
+- `archive/` - Completed plans, sprints and reports (archived 2026-12-28)
 - `architecture/` - High-level architecture, components, data flow, poolifier comparison
-- `planning/` - Improvement roadmap, sprint tracking (Phase 1 & 2), protocol designs
+- `planning/` - Phase 2 sprint tracking (IMPROVEMENT_PLAN.md) and the shared-memory protocol spec
 - Runtime guides: `BROWSER_SUPPORT.md`, `NODE_SUPPORT.md`, `BUN_COMPATIBILITY.md`
 - `BREAKING_CHANGES.md`, `MIGRATION_v10_to_v11.md`, `LIBRARY_INTEGRATION.md`
+- Assessments and analyses: `CODEBASE_EVALUATION.md`, `TS_WASM_OPTIMIZATION_ANALYSIS.md`
 
 ## Development Workflow
 
@@ -327,67 +332,9 @@ See `docs/` and `examples/` for:
 - Advanced pool with worker choice strategies and work stealing
 - Parallel array operations (map, reduce, filter, find, etc.)
 
-## Development Tools (`tools/`)
+## Development Tools
 
-### chunking-for-files
-
-Splits large files into editable chunks and merges them back. Useful for editing large files section-by-section.
-
-```bash
-# Split a file into chunks
-bun tools/chunking-for-files/index.ts split <file> [options]
-
-# Merge chunks back
-bun tools/chunking-for-files/index.ts merge <manifest.json>
-
-# Check status of chunks
-bun tools/chunking-for-files/index.ts status <manifest.json>
-```
-
-Supports:
-- **Markdown** - Splits by heading level (##, ###, etc.)
-- **JSON** - Splits by top-level object keys
-- **TypeScript/JavaScript** - Splits by declarations (imports, functions, classes, types, etc.)
-
-### compress-for-context
-
-Compresses files for LLM context windows using format-specific strategies. Reduces token usage when sharing code/docs with AI.
-
-```bash
-npx tsx tools/compress-for-context/compress-for-context.ts <input> [options]
-
-# Options:
-#   -l, --level <lvl>    light | medium | aggressive (default: medium)
-#   -f, --format <fmt>   json | yaml | markdown | csv | typescript | xml | html | auto
-#   -d, --decompress     Restore a .compact file to original
-#   -b, --batch          Process multiple files
-#   --dry-run            Preview without writing
-```
-
-Compression strategies by format:
-- **JSON** - Key abbreviation with legend, minification (~50% savings)
-- **Markdown** - Substring compression, whitespace normalization
-- **TypeScript/JavaScript** - Comment removal, whitespace normalization (~25% savings)
-- **CSV/TSV** - Header and value abbreviation
-
-### create-dependency-graph
-
-Generates comprehensive dependency documentation for the TypeScript codebase.
-
-```bash
-npm run deps                # Quick alias
-npx tsx tools/create-dependency-graph/create-dependency-graph.ts [project-root]
-```
-
-Outputs:
-- `docs/architecture/DEPENDENCY_GRAPH.md` - Human-readable documentation
-- `docs/architecture/dependency-graph.json` - Full machine-readable graph
-- `docs/architecture/dependency-graph.yaml` - Compact YAML (~40% smaller than JSON)
-- `docs/architecture/dependency-summary.compact.json` - CTON-style for LLM consumption (~10KB)
-- `docs/architecture/unused-analysis.md` - Unused files and exports report
-
-Features:
-- Circular dependency detection (distinguishes runtime vs type-only cycles)
-- Unused file and export detection
-- Mermaid diagram generation
-- Statistics (LOC, exports, classes, interfaces, functions, etc.)
+There is no `tools/` directory in this repository (checked against full git history,
+2026-12-28). The `deps` and `deps:compress` npm scripts point at `tools/` paths and
+fail when run; they are known-broken and need either the tools restored or the
+scripts removed.

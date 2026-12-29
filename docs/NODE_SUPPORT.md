@@ -2,15 +2,19 @@
 
 workerpool v11.0.0 supports Node.js 16.x and later.
 
+> Note: v11.0.0 is not yet released; the current release line is 10.2.x. CI tests Node.js
+> 20, 22 and 24 (`.github/workflows/ci.yml`). Versions outside that matrix are not CI-tested.
+
 ## Support Matrix
 
 | Node.js Version | Status | worker_threads | child_process | WASM |
 |-----------------|--------|----------------|---------------|------|
-| 16.x | Supported | Full | Full | Full |
-| 18.x | Supported | Full | Full | Full |
-| 20.x | Supported | Full | Full | Full |
-| 22.x | Supported | Full | Full | Full |
-| 25.x | Supported | Full | Full | Full |
+| 16.x | Supported (not in CI matrix) | Full | Full | Full |
+| 18.x | Supported (not in CI matrix) | Full | Full | Full |
+| 20.x | Supported, CI-tested | Full | Full | Full |
+| 22.x | Supported, CI-tested | Full | Full | Full |
+| 24.x | Supported, CI-tested | Full | Full | Full |
+| 25.x | Supported (not in CI matrix) | Full | Full | Full |
 
 ## Worker Types
 

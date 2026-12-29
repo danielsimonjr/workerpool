@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: all directives implemented: ac5efa4; covered by tests at test/js/Pool.test.js).
+
 # Suggestions and Improvements for @danielsimonjr/workerpool
 
 This document outlines issues encountered while integrating workerpool with math.js for parallel computation, along with suggested improvements to maximize performance for numerical computing workloads.
