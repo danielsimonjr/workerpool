@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: the assessed TypeScript roadmap shipped as Phase 1 sprints 1-8 (ba40352..900527a)).
+
 # TypeScript Codebase Roadmap Assessment
 
 **Date:** 2024-12-24

@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: sprints 1-8 shipped: ba40352, 89b46ec, c8723d7, e977467, 8264c38, ffbab20, c7fbfeb, 900527a).
+
 # WORKERPOOL REFACTORING PLAN
 ## TypeScript Simplification + AssemblyScript-to-WASM Translation
 ### Optimized for Speed and Maximum Worker Spawning

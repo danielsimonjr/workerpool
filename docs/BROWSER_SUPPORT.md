@@ -2,6 +2,8 @@
 
 workerpool v11.0.0 supports modern browsers with Web Worker capabilities.
 
+> Note: v11.0.0 is not yet released; the current release line is 10.2.x.
+
 ## Support Matrix
 
 | Browser | Version | Web Workers | SharedArrayBuffer | WASM SIMD |

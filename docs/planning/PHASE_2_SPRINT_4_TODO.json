@@ -4,7 +4,7 @@
   "title": "Task Stealing",
   "week": "Week 7-8",
   "effort": "35-40 hours",
-  "status": "pending",
+  "status": "in-progress",
   "prerequisite": "Phase 2 Sprint 3 complete",
   "tasks": [
     {
@@ -14,8 +14,13 @@
       "status": "pending",
       "estimatedHours": 4,
       "complexity": "High",
-      "dependencies": ["Sprint 3"],
-      "files": ["docs/planning/WORK_STEALING_DESIGN.md", "src/stealing/types.ts"]
+      "dependencies": [
+        "Sprint 3"
+      ],
+      "files": [
+        "docs/planning/WORK_STEALING_DESIGN.md",
+        "src/ts/core/types.ts"
+      ]
     },
     {
       "id": 26,
@@ -24,18 +29,28 @@
       "status": "pending",
       "estimatedHours": 6,
       "complexity": "High",
-      "dependencies": [25],
-      "files": ["assembly/stealing/local-deque.ts"]
+      "dependencies": [
+        25
+      ],
+      "files": [
+        "assembly/stealing/local-deque.ts"
+      ]
     },
     {
       "id": 27,
       "category": "Stealing Protocol",
       "description": "Design stealing protocol (victim selection) - Implement victim selection strategies: random, round-robin, most-loaded. Define steal request/response protocol, handle concurrent steal attempts, prevent starvation of small queues.",
-      "status": "pending",
+      "status": "completed",
       "estimatedHours": 5,
       "complexity": "High",
-      "dependencies": [25, 26],
-      "files": ["src/stealing/VictimSelector.ts", "src/stealing/StealProtocol.ts"]
+      "dependencies": [
+        25,
+        26
+      ],
+      "files": [
+        "src/stealing/VictimSelector.ts",
+        "src/stealing/StealProtocol.ts"
+      ]
     },
     {
       "id": 28,
@@ -44,18 +59,28 @@
       "status": "pending",
       "estimatedHours": 6,
       "complexity": "Very High",
-      "dependencies": [26, 27],
-      "files": ["src/stealing/WorkStealingScheduler.ts"]
+      "dependencies": [
+        26,
+        27
+      ],
+      "files": [
+        "src/ts/core/WorkStealingScheduler.ts"
+      ]
     },
     {
       "id": 29,
       "category": "Stealing Metrics",
       "description": "Add stealing metrics and statistics - Track steal attempts, successes, tasks stolen, victim distribution, steal latency. Expose via pool.stats() extended interface, useful for tuning steal parameters.",
-      "status": "pending",
+      "status": "completed",
       "estimatedHours": 3,
       "complexity": "Medium",
-      "dependencies": [28],
-      "files": ["src/stealing/StealMetrics.ts", "src/stealing/types.ts"]
+      "dependencies": [
+        28
+      ],
+      "files": [
+        "src/stealing/StealMetrics.ts",
+        "src/stealing/types.ts"
+      ]
     },
     {
       "id": 30,
@@ -64,8 +89,13 @@
       "status": "pending",
       "estimatedHours": 4,
       "complexity": "High",
-      "dependencies": [28],
-      "files": ["src/stealing/StealThrottler.ts", "src/stealing/WorkStealingScheduler.ts"]
+      "dependencies": [
+        28
+      ],
+      "files": [
+        "src/ts/core/StealThrottler.ts",
+        "src/ts/core/WorkStealingScheduler.ts"
+      ]
     },
     {
       "id": 31,
@@ -74,18 +104,37 @@
       "status": "pending",
       "estimatedHours": 2,
       "complexity": "Medium",
-      "dependencies": [28],
-      "files": ["src/stealing/types.ts", "src/types/index.ts", "src/core/Pool.ts"]
+      "dependencies": [
+        28
+      ],
+      "files": [
+        "src/ts/core/types.ts",
+        "src/types/index.ts",
+        "src/ts/core/Pool.ts"
+      ]
     },
     {
       "id": 32,
       "category": "Testing & Benchmarks",
       "description": "Sprint 4 integration tests and benchmarks - Test stealing correctness under various load patterns, verify no task duplication or loss, benchmark throughput improvement with stealing enabled, test throttling effectiveness.",
-      "status": "pending",
+      "status": "completed",
       "estimatedHours": 6,
       "complexity": "High",
-      "dependencies": [25, 26, 27, 28, 29, 30, 31],
-      "files": ["test/stealing/WorkStealing.test.ts", "test/stealing/LocalDeque.test.ts", "test/stealing/Fairness.test.ts", "benchmark/stealing.bench.ts"]
+      "dependencies": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "files": [
+        "test/stealing/WorkStealing.test.ts",
+        "test/stealing/LocalDeque.test.ts",
+        "test/stealing/Fairness.test.ts",
+        "benchmark/stealing.bench.ts"
+      ]
     }
   ],
   "successCriteria": [
@@ -118,5 +167,6 @@
     "src/core/WorkerHandler.ts"
   ],
   "totalEstimatedHours": 36,
-  "notes": "Work stealing is a key optimization for imbalanced workloads where some workers finish quickly while others have long queues. The Chase-Lev deque algorithm provides efficient lock-free operations. Stealing should be disabled by default and enabled for high-throughput scenarios."
+  "notes": "Work stealing is a key optimization for imbalanced workloads where some workers finish quickly while others have long queues. The Chase-Lev deque algorithm provides efficient lock-free operations. Stealing should be disabled by default and enabled for high-throughput scenarios.",
+  "note": "Status verified 2026-12-28: TypeScript WorkStealingScheduler shipped (src/ts/core/work-stealing.ts, 01ec86a; 48 tests + benchmark/work-stealing-quick.js). Still open: WASM/SAB deque, steal sizes one/half/all, throttling, TaskStealingOptions."
 }

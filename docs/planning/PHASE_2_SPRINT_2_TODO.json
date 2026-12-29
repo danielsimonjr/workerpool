@@ -4,7 +4,7 @@
   "title": "Advanced Strategies & Weights",
   "week": "Week 3-4",
   "effort": "30-35 hours",
-  "status": "pending",
+  "status": "in-progress",
   "prerequisite": "Phase 2 Sprint 1 complete",
   "tasks": [
     {
@@ -14,8 +14,13 @@
       "status": "pending",
       "estimatedHours": 5,
       "complexity": "High",
-      "dependencies": ["Sprint 1"],
-      "files": ["src/strategies/ELUMonitor.ts", "src/platform/performance.ts"]
+      "dependencies": [
+        "Sprint 1"
+      ],
+      "files": [
+        "src/ts/core/ELUMonitor.ts",
+        "src/platform/performance.ts"
+      ]
     },
     {
       "id": 10,
@@ -24,8 +29,12 @@
       "status": "pending",
       "estimatedHours": 3,
       "complexity": "High",
-      "dependencies": [9],
-      "files": ["src/strategies/LeastELUStrategy.ts"]
+      "dependencies": [
+        9
+      ],
+      "files": [
+        "src/ts/core/LeastELUStrategy.ts"
+      ]
     },
     {
       "id": 11,
@@ -34,28 +43,42 @@
       "status": "pending",
       "estimatedHours": 4,
       "complexity": "Medium",
-      "dependencies": ["Sprint 1"],
-      "files": ["src/strategies/WeightCalculator.ts", "src/strategies/types.ts"]
+      "dependencies": [
+        "Sprint 1"
+      ],
+      "files": [
+        "src/ts/core/WeightCalculator.ts",
+        "src/ts/core/types.ts"
+      ]
     },
     {
       "id": 12,
       "category": "Weighted Round Robin",
       "description": "Implement Weighted Round Robin strategy - Create WeightedRoundRobinStrategy class that distributes tasks proportionally to worker weights. Use virtual queue approach where workers with higher weights appear more frequently in rotation.",
-      "status": "pending",
+      "status": "completed",
       "estimatedHours": 5,
       "complexity": "High",
-      "dependencies": [11],
-      "files": ["src/strategies/WeightedRoundRobinStrategy.ts"]
+      "dependencies": [
+        11
+      ],
+      "files": [
+        "src/strategies/WeightedRoundRobinStrategy.ts"
+      ]
     },
     {
       "id": 13,
       "category": "Interleaved Weighted RR",
       "description": "Implement Interleaved Weighted Round Robin - Create InterleavedWRRStrategy that provides smoother distribution than standard WRR by interleaving selections rather than grouping by weight. Use deficit counter algorithm for fair scheduling.",
-      "status": "pending",
+      "status": "completed",
       "estimatedHours": 5,
       "complexity": "High",
-      "dependencies": [11, 12],
-      "files": ["src/strategies/InterleavedWRRStrategy.ts"]
+      "dependencies": [
+        11,
+        12
+      ],
+      "files": [
+        "src/strategies/InterleavedWRRStrategy.ts"
+      ]
     },
     {
       "id": 14,
@@ -64,8 +87,13 @@
       "status": "pending",
       "estimatedHours": 3,
       "complexity": "Medium",
-      "dependencies": ["Sprint 1"],
-      "files": ["src/strategies/StrategyFactory.ts", "src/strategies/types.ts"]
+      "dependencies": [
+        "Sprint 1"
+      ],
+      "files": [
+        "src/ts/core/StrategyFactory.ts",
+        "src/ts/core/types.ts"
+      ]
     },
     {
       "id": 15,
@@ -74,8 +102,14 @@
       "status": "pending",
       "estimatedHours": 3,
       "complexity": "Medium",
-      "dependencies": ["Sprint 1", 14],
-      "files": ["src/core/Pool.ts", "src/strategies/StrategyFactory.ts"]
+      "dependencies": [
+        "Sprint 1",
+        14
+      ],
+      "files": [
+        "src/ts/core/Pool.ts",
+        "src/ts/core/StrategyFactory.ts"
+      ]
     },
     {
       "id": 16,
@@ -84,8 +118,23 @@
       "status": "pending",
       "estimatedHours": 6,
       "complexity": "High",
-      "dependencies": [9, 10, 11, 12, 13, 14, 15],
-      "files": ["test/strategies/LeastELU.test.ts", "test/strategies/WeightedRR.test.ts", "test/strategies/InterleavedWRR.test.ts", "test/strategies/CustomStrategy.test.ts", "test/strategies/HotSwap.test.ts", "benchmark/strategies.bench.ts"]
+      "dependencies": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "files": [
+        "test/ts/LeastELU.test.ts",
+        "test/ts/WeightedRR.test.ts",
+        "test/ts/InterleavedWRR.test.ts",
+        "test/ts/CustomStrategy.test.ts",
+        "test/ts/HotSwap.test.ts",
+        "benchmark/strategies.bench.ts"
+      ]
     }
   ],
   "successCriteria": [
@@ -118,5 +167,6 @@
     "src/core/Pool.ts"
   ],
   "totalEstimatedHours": 34,
-  "notes": "This sprint completes the worker choice strategy system with advanced algorithms. ELU monitoring is Node.js specific but strategies should work across all platforms with appropriate fallbacks."
+  "notes": "This sprint completes the worker choice strategy system with advanced algorithms. ELU monitoring is Node.js specific but strategies should work across all platforms with appropriate fallbacks.",
+  "note": "Status verified 2026-12-28: weighted + interleaved strategies shipped with tests. Still open: ELU monitoring, LeastELUStrategy, WeightCalculator, custom strategy registration, strategy-change events, full test pass."
 }

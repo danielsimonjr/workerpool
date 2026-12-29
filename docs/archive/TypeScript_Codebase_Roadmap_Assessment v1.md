@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: the assessed TypeScript roadmap shipped as Phase 1 sprints 1-8 (ba40352..900527a)).
+
 BRUTALLY HONEST EVALUATION: TypeScript Codebase Analysis
 
     Based on my thorough exploration of src/ts/ and test/ts/, here's what's real vs vaporware:

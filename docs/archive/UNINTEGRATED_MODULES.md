@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: integration finished: 5bea274; HeartbeatMonitor, FunctionCache, AutoTransfer, KWayMerge wired in).
+
 # Unintegrated Modules Report
 
 Generated: 2024-12-24

@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: feat c7fbfeb (Sprint 7 Batch Operations); pool.execBatch at src/ts/core/Pool.ts:797).
+
 # Batch Operations API Design
 
 ## Overview
