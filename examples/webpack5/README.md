@@ -16,6 +16,7 @@ $ npm run build
 The workerpool needs to be transformed to work properly in a webpack5 project. You need to perform these adaptations in the project.
 
 1. Configure worker-url in `webpack.config.cjs`.
+   Webpack reads the script path from `public/index.html` and writes the hashed bundle name to `dist/index.html`.
 
    ```js
    // webpack.config.cjs
@@ -23,9 +24,11 @@ The workerpool needs to be transformed to work properly in a webpack5 project. Y
    const WorkerUrlPlugin = require('worker-url/plugin');
    module.exports = {
      mode: "development",
-     entry: path.resolve(__dirname, "./src/index.tsx"),
+     entry: path.resolve(__dirname, "./public/index.html"),
+     experiments: { html: true },
      output: {
-       filename: "[name].[hash:8].js",
+       filename: "[name].[fullhash:8].js",
+       htmlFilename: "index.html",
        path: path.resolve(__dirname, "./dist"),
      },
      resolve: {

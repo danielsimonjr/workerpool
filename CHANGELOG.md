@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- The webpack5 example uses webpack to bundle its HTML entry. Removing
+  `html-webpack-plugin` removes the dependency chain that required `domutils` 2.x.
+
 ## [10.2.2] - 2026-09-19
 
 ### Fixed

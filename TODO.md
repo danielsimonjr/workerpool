@@ -12,3 +12,5 @@ so it is a control surface and must record what it is working on.
   the `docs/README.md` index. Verified: all JSON parses, reference grep clean, git scope limited
   to `docs/`, `CLAUDE.md`, `CHANGELOG.md`. Left uncommitted in the working tree per task
   instruction; no source, test, package, CI or LICENSE changes; no CHANGELOG entry added.
+
+- [x] Remove the webpack5 example dependency that pins domutils to version 2.
