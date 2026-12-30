@@ -13,4 +13,4 @@ so it is a control surface and must record what it is working on.
   to `docs/`, `CLAUDE.md`, `CHANGELOG.md`. Left uncommitted in the working tree per task
   instruction; no source, test, package, CI or LICENSE changes; no CHANGELOG entry added.
 
-- [ ] Remove the webpack5 example dependency that pins domutils to version 2.
+- [x] Remove the webpack5 example dependency that pins domutils to version 2.
